@@ -47,6 +47,7 @@ Checks: `storage-keys` (code keys = table keys) and `backup-fields` (each backup
 | `nutrition_days_v1` | nutrition.js | `nutrition` | nested `{days, myFoods, customTargets}` via `Nutrition.exportState()` |
 | `nutrition_my_foods_v1` | nutrition.js | `nutrition` | |
 | `nutrition_custom_targets_v1` | nutrition.js | `nutrition` | |
+| `skate_v1` | skate.js | `skate` | skateboarding skill progress, stance, board, custom videos, casual session log |
 | `nutri_key` | nutrition.js | none (secret) | Food tab key slot |
 | `gemini_key` | nutrition-ai.js | none (secret, legacy) | read by getStoredKey; cleared by clearAiKeys in app.js |
 
@@ -59,5 +60,5 @@ Checks: `storage-keys` (code keys = table keys) and `backup-fields` (each backup
 ## Delete all data (`#wipe`, app.js)
 
 It clears everything in the table except: `settings` and `targets` (preferences), the coach `profile`, and the AI keys. The keys are cleared only when the user ticks the "also remove AI keys" box.
-It does this through each module's `clear()` (`Yoga`, `Activity`, `Habits`, `Challenge`, `Nutrition`) plus app.js state, `Body.goal`, and IndexedDB photos.
+It does this through each module's `clear()` (`Yoga`, `Activity`, `Habits`, `Challenge`, `Nutrition`, `Skate`) plus app.js state, `Body.goal`, and IndexedDB photos.
 A new key must be cleared here or listed as kept on purpose.

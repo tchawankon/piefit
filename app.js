@@ -33,7 +33,7 @@ function loadState(){
   }
   if(!VENUE_EQ[SET.venue]) SET.venue = 'rings';
   SET.sfx = Object.assign({}, SET_DEFAULT.sfx, isObj(SET.sfx) ? SET.sfx : {});
-  Coach.load(); Body.load(); Yoga.load(); Activity.load(); Habits.load(); Challenge.load(); Nutrition.load();
+  Coach.load(); Body.load(); Yoga.load(); Activity.load(); Habits.load(); Challenge.load(); Nutrition.load(); Skate.load();
 }
 function persist(){
   store.set('log', LOG); store.set('mastered', MASTERED); store.set('news', NEWS);
@@ -563,12 +563,12 @@ function render(){
   const full = ['run','onboard','summary','routine','yrun','ysum'].includes(view.name);
   nav.style.display = full ? 'none' : 'flex';
   document.body.classList.toggle('nonav', full);
-  nav.innerHTML = TABS.map(([k, i, l]) => `<button class="${tab === k || (k === 'more' && (tab === 'yoga' || tab === 'lib')) ? 'on' : ''}" data-tab="${k}"><span class="ic">${i}</span>${t(l)}</button>`).join('');
+  nav.innerHTML = TABS.map(([k, i, l]) => `<button class="${tab === k || (k === 'more' && (tab === 'yoga' || tab === 'lib' || tab === 'skate')) ? 'on' : ''}" data-tab="${k}"><span class="ic">${i}</span>${t(l)}</button>`).join('');
   nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
   const V = {session:sessionView, run:runView, summary:summaryView, onboard:onboardView, detail:detailView,
     paths:pathsView, guide:guideView, settings:settingsView, routine:Coach.routineView, plan:Coach.planView, profile:Coach.profileView, coach:Coach.AI.view,
-    ysess:Yoga.sessView, yvids:Yoga.vidsView, ypose:Yoga.poseView, yrun:Yoga.runView, ysum:Yoga.sumView};
-  if(view.name === 'home') ({home:homeView, food:Nutrition.view, lib:libView, yoga:Yoga.homeView, prog:progView, more:moreView})[tab]();
+    ysess:Yoga.sessView, yvids:Yoga.vidsView, ypose:Yoga.poseView, yrun:Yoga.runView, ysum:Yoga.sumView, sk_detail:Skate.detailView};
+  if(view.name === 'home') ({home:homeView, food:Nutrition.view, lib:libView, yoga:Yoga.homeView, skate:Skate.homeView, prog:progView, more:moreView})[tab]();
   else V[view.name]();
 }
 
@@ -608,6 +608,7 @@ function homeView(){
   app.innerHTML = `<div class="top"><div class="grow"><h1>PieFit</h1><p class="sub">${t('home_sub')}</p></div></div>
     ${Habits.cardHTML()}
     ${Activity.homeCardHTML()}
+    ${Skate.homeCardHTML()}
     ${Challenge.homeBannerHTML()}
     ${ACTIVE ? `<div class="card hl"><b>⏸ ${t('resume_title')}</b><br><small>${sessionName(ACTIVE.s)} · ${t('ex_of', Math.min(ACTIVE.i + 1, ACTIVE.list.length), ACTIVE.list.length)}</small>
       <div class="row" style="margin-top:10px"><button class="btn" id="resume">${t('resume')}</button><button class="btn ghost w-auto" id="discard">${t('discard')}</button></div></div>` : ''}
@@ -654,6 +655,7 @@ function homeView(){
   if($('#discard')) $('#discard').onclick = () => confirmSheet(t('discard_confirm'), () => { ACTIVE = null; store.set('active', null); render(); }, {danger:true});
   Habits.bindEvents(app);
   Activity.bindHome(app);
+  Skate.bindHome(app);
   Challenge.bindHomeBanner(app);
 }
 function lastDone(sid){
@@ -1083,6 +1085,7 @@ function progBase(box){
 function moreView(){
   app.innerHTML = `<h1>${t('tab_more')}</h1>
     <div class="card sess row" id="go_yoga"><span class="emoji">🧘</span><div class="grow"><b>${t('tab_yoga')}</b><br><small>${SET.lang === 'th' ? 'โยคะ ยืดเหยียด และคลาสออกกำลังกายตามวิดีโอ' : 'Yoga, stretching and follow-along classes'}</small></div><span class="go">›</span></div>
+    <div class="card sess row" id="go_skate"><span class="emoji">🛹</span><div class="grow"><b>${SET.lang === 'th' ? 'สเก็ตบอร์ด' : 'Skateboarding'}</b><br><small>${SET.lang === 'th' ? 'แผนฝึกสกิลทีละเลเวล คลิปสอน และบันทึกการเล่น' : 'Step-by-step skill progression, tutorials and casual log'}</small></div><span class="go">›</span></div>
     <div class="card sess row" id="go_act"><span class="emoji">🏊</span><div class="grow"><b>${SET.lang === 'th' ? 'กิจกรรมอื่นๆ' : 'Other activities'}</b><br><small>${SET.lang === 'th' ? 'บันทึกพิลาทิส ว่ายน้ำ กีฬา คลาสข้างนอก และดูประวัติ' : 'Log pilates, swimming, sports, outside classes, and see history'}</small></div><span class="go">›</span></div>
     <div class="card sess row" data-v="plan"><span class="emoji">📅</span><div class="grow"><b>${t('pl_title')}</b><br><small>${t('pl_sub')}</small></div><span class="go">›</span></div>
     <div class="card sess row" data-v="profile"><span class="emoji">🩹</span><div class="grow"><b>${t('pf_title')}</b><br><small>${t('pf_sub')}</small></div><span class="go">›</span></div>
@@ -1101,6 +1104,7 @@ function moreView(){
          <div class="card"><b>🤖 ${t('apk_title')}</b><br><small>${t('apk_note')}</small><a class="btn" style="margin-top:10px;text-align:center;text-decoration:none" href="${APK_URL}">⬇ ${t('apk_get')}</a></div>`}`;
   on('[data-v]', el => go('more', {name:el.dataset.v}));
   $('#go_yoga').onclick = () => go('yoga');
+  $('#go_skate').onclick = () => go('skate');
   $('#go_lib').onclick = () => go('lib');
   $('#go_act').onclick = () => { progSub = 'act'; go('prog'); };
   $('#exp').onclick = exportData;
@@ -1197,7 +1201,7 @@ function settingsView(){
   $('#wipe').onclick = () => confirmSheet(t('clear_confirm'), picked => {
     LOG = []; MASTERED = {}; NEWS = []; CAL = {}; ACTIVE = null; store.set('active', null);
     Coach.importState({checks:[], goals:[]}); Body.entries = []; Body.goal = null; store.set('chat', []);
-    Yoga.clear(); Activity.clear(); Habits.clear(); Challenge.clear(); Nutrition.clear();
+    Yoga.clear(); Activity.clear(); Habits.clear(); Challenge.clear(); Nutrition.clear(); Skate.clear();
     if(picked.keys) clearAiKeys();
     try { indexedDB.deleteDatabase('piefit'); } catch(e){}
     persist(); toast(t('cleared')); render();
@@ -1206,7 +1210,7 @@ function settingsView(){
 function exportData(){
   // field names are the backup format: never rename them (Iron Rule 4); see docs/reference/MAP-DATA.md
   const data = Object.assign({app:'piefit', version:3, exported:new Date().toISOString(), log:LOG, mastered:MASTERED, news:NEWS, targets:TG, cal:CAL, settings:SET, body:Body.entries, bodyGoal:Body.goal},
-    Coach.exportState(), Yoga.exportState(), Activity.exportState(), Habits.exportState(), Challenge.exportState(), {nutrition:Nutrition.exportState()});
+    Coach.exportState(), Yoga.exportState(), Activity.exportState(), Habits.exportState(), Challenge.exportState(), Skate.exportState(), {nutrition:Nutrition.exportState()});
   const name = 'piefit-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   if(Native.on){ Native.shareFile(name, JSON.stringify(data)).then(() => toast(t('exported'))).catch(() => noticeSheet(t('export_fail'))); return; }
   const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
@@ -1229,7 +1233,7 @@ function applyImport(d){
     LOG = d.log.filter(l => l && typeof l.ex === 'string' && typeof l.t === 'number' && typeof l.reps === 'number')
       .map((l, i) => { const o = {id: typeof l.id === 'string' ? l.id : l.t + '-' + i, t:l.t, sess:String(l.sess || ''), ex:l.ex, reps:l.reps};
         if(typeof l.w === 'number') o.w = l.w; if(l.cal) o.cal = true; if([1, 2, 3, 4].includes(l.rpe)) o.rpe = l.rpe; return o; });
-    Coach.importState(d); Yoga.importState(d); Activity.importState(d); Habits.importState(d); Challenge.importState(d);
+    Coach.importState(d); Yoga.importState(d); Activity.importState(d); Habits.importState(d); Challenge.importState(d); Skate.importState(d);
     if(isObj(d.nutrition)) Nutrition.importState(d.nutrition); Nutrition.load();
     if(Array.isArray(d.body)) Body.entries = d.body.filter(e => isObj(e) && typeof e.t === 'number');
     // older backups have no bodyGoal: keep the current goal instead of clearing it

@@ -7,9 +7,9 @@ Loaded every session through `CLAUDE.md`, so keep it short. Code wins when this 
 
 - **What:** offline-first PWA for rings, TRX, bodyweight and gym training, plus yoga, habits, a 30-day challenge, nutrition, weight and other activities. Thai and English. Single user, data stays on the device.
 - **Stack:** vanilla JS (ES6+), no framework, no build step, no runtime dependencies. Keep it that way. `package.json` exists only for the Capacitor Android build.
-- **Load order:** classic `<script>` tags in `index.html`, loaded in this order: native, data, i18n, i18n-trainer, sound, coach, body, form, videos, yoga, activity, habits, challenge, nutrition-data, nutrition-ai, nutrition, calendar, app.
+- **Load order:** classic `<script>` tags in `index.html`, loaded in this order: native, data, i18n, i18n-trainer, sound, coach, body, form, videos, yoga, activity, habits, challenge, nutrition-data, nutrition-ai, nutrition, calendar, skate, app.
   A module that another one needs must load before it.
-- **Modules:** each feature is an IIFE exposing one global (`Habits`, `Challenge`, `Nutrition`, `Coach`, `Body`, `Yoga`, `Activity`, `Calendar`). `app.js` wires them in. Cross-module calls are listed in `docs/reference/MAP-MODULES.md`.
+- **Modules:** each feature is an IIFE exposing one global (`Habits`, `Challenge`, `Nutrition`, `Coach`, `Body`, `Yoga`, `Activity`, `Calendar`, `Skate`). `app.js` wires them in. Cross-module calls are listed in `docs/reference/MAP-MODULES.md`.
 - **Globals for every module:** `store`, `t(key, ...args)`, `esc`, `EX`, `LOG`, `LADDERS`, `MASTERED`, `SET`, `TG`, `CAL`, `go(tab, view)`, `render()`, `persist()`, `toast`, `app`.
 - **Routing:** `go(tab, view)` then `render()`. Bottom nav `TABS` in `app.js` (home, food, prog, more). Yoga and the exercise library (`lib`) live under More.
 - **Storage:** `store.get(k, default)` / `store.set(k, v)` over localStorage with prefix `ringfit.`; progress photos in IndexedDB `piefit`. Every key and its backup field: `docs/reference/MAP-DATA.md`.

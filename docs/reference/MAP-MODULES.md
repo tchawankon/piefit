@@ -7,6 +7,7 @@
   - `calendar.js` reads Yoga, Nutrition, Body, Habits and Activity to draw each day.
   - `habits.js` uses Body for weight (latest weigh-in, add entry, goal, weigh-in sheet) and Activity for the day mode.
   - `nutrition.js` uses `Habits.cfg` and `Habits.syncProtein`, plus `Activity.dayKcal`.
+  - `skate.js` uses `Activity.addEntry` and `Activity.LVL` when logging a casual skate session.
   - `app.js` wires every module in and owns backup (MAP-DATA).
 - **Change a member's name or meaning:**
   1. grep `Mod.member` across `*.js` and update every caller.

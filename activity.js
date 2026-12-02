@@ -32,6 +32,7 @@ const Activity = (() => {
     martial:  {ic:'🥊', th:'มวยไทย / ศิลปะป้องกันตัว', en:'Muay Thai / martial arts', met:[5.0, 7.5, 10.0], k:.7, mu:{core:.8, shoulders:.7, quads:.5, glutes:.5, chest:.3, triceps:.3, lats:.3}},
     climb:    {ic:'🧗', th:'ปีนผา',               en:'Climbing',           met:[5.0, 7.0, 8.0],  k:1,   mu:{lats:1, biceps:.8, upperback:.7, core:.5, shoulders:.4}},
     dance:    {ic:'💃', th:'เต้น / แอโรบิก',       en:'Dance / aerobics',   met:[4.0, 5.5, 7.5],  k:.5,  mu:{quads:.5, glutes:.5, core:.4}},
+    skate:    {ic:'🛹', th:'สเก็ตบอร์ด',           en:'Skateboarding',      met:[3.5, 5.0, 6.5],  k:.6,  mu:{quads:.7, glutes:.6, hamstrings:.4, core:.5}},
     hiit:     {ic:'🔥', th:'คลาส HIIT / เซอร์กิต',  en:'HIIT / circuit class', met:[5.0, 7.0, 9.0], k:.8, mu:{quads:.7, core:.6, glutes:.6, chest:.5, shoulders:.5, hamstrings:.4, triceps:.3, lats:.3}},
     weights:  {ic:'🏋️', th:'เวท / คลาสนอกแอพ',    en:'Weights (outside the app)', met:[3.5, 5.0, 6.0], k:1, mu:{chest:.5, shoulders:.5, triceps:.5, lats:.5, upperback:.5, biceps:.5, core:.5, glutes:.5, quads:.5, hamstrings:.5}},
     yogaclass:{ic:'🧘', th:'คลาสโยคะข้างนอก',     en:'Yoga class',         met:[2.5, 3.0, 4.0],  k:.5,  mu:{core:.5, shoulders:.3, glutes:.3, hamstrings:.3}},
@@ -108,7 +109,7 @@ const Activity = (() => {
   const dayKcal = iso => onDay(iso).reduce((s, e) => s + e.kcal, 0);
 
   /* ---------- labels ---------- */
-  const typeName = e => e.type === 'other' && e.name ? e.name : (isTh() ? TYPES[e.type].th : TYPES[e.type].en);
+  const typeName = e => e.type === 'other' && e.name ? e.name : e.type === 'skate' && e.name ? `${isTh() ? TYPES[e.type].th : TYPES[e.type].en} · ${e.name}` : (isTh() ? TYPES[e.type].th : TYPES[e.type].en);
   const label = e => `${TYPES[e.type].ic} ${esc(typeName(e))}`;
   const lvlName = l => isTh() ? LVL[l].th : LVL[l].en;
   const minTxt = n => n + (isTh() ? ' นาที' : ' min');
@@ -194,7 +195,7 @@ const Activity = (() => {
       else { const [y, mo, dd] = di.split('-').map(Number); t = new Date(y, mo - 1, dd, 12).getTime(); }
       if(t > Date.now()) t = Date.now();
       // a type change on an untouched pick means the catalog muscles of the new type
-      const entry = clean(Object.assign({}, e, {id: old ? old.id : newId(), t, name: d.type === 'other' ? q('#ac_name').value : '', note: q('#ac_note').value}));
+      const entry = clean(Object.assign({}, e, {id: old ? old.id : newId(), t, name: d.type === 'other' ? q('#ac_name').value : (old && old.name || ''), note: q('#ac_note').value}));
       entry.kcal = kcalOf(entry);
       if(old) LOGA = LOGA.map(x => x.id === old.id ? entry : x); else LOGA.push(entry);
       save();
@@ -249,6 +250,15 @@ const Activity = (() => {
     box.querySelectorAll('[data-acdel]').forEach(b => b.onclick = () => askDelete(b.dataset.acdel));
   }
 
+  function addEntry(raw){
+    const e = clean(Object.assign({id: newId(), t: Date.now(), type:'skate', min:30, lvl:1, kg:bodyKg()}, raw));
+    if(!e) return null;
+    e.kcal = kcalOf(e);
+    LOGA.push(e); save();
+    if(typeof Habits !== 'undefined' && Habits.autoWorkout) Habits.autoWorkout(isoOf(e.t));
+    return e.id;
+  }
+
   /* ---------- backup ---------- */
   const exportState = () => ({activities: LOGA});
   function importState(d){
@@ -257,6 +267,6 @@ const Activity = (() => {
   }
   function clear(){ LOGA = []; save(); }
 
-  return {load, save, TYPES, LVL, openSheet, homeCardHTML, bindHome, view, weekCredit, recentHard, dayMode, dayKcal, onDay,
+  return {load, save, TYPES, LVL, openSheet, addEntry, homeCardHTML, bindHome, view, weekCredit, recentHard, dayMode, dayKcal, onDay,
     creditOf, kcalOf, loadOf, modeOf, label, exportState, importState, clear, get log(){ return LOGA; }};
 })();
