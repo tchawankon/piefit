@@ -6,3 +6,5 @@
 2026-11-07T03:08:49.137Z  main@9a83fc7  sw=piefit-v34  OK
 2026-11-07T03:10:19.084Z  main@86188b2  sw=piefit-v34  OK
 2026-11-07T03:19:17.041Z  main@992c755  sw=piefit-v34  OK
+
+2026-12-02T18:36:40.000Z  main@2867095  sw=piefit-v36  OK (verified live sw.js & skate.js; gh not logged in)
